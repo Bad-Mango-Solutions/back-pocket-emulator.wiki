@@ -21,10 +21,10 @@ Applesoft BASIC was the dialect of the BASIC programming language supplied with 
 
 New to this project? Start here:
 
-1. **[Installation](Installation.md)** - Get the prerequisites and build the project
-2. **[Quick Start](Quick-Start.md)** - Run your first BASIC program
-3. **[Language Reference](Language-Reference.md)** - Learn the Applesoft BASIC commands
-4. **[Sample Programs](Sample-Programs.md)** - Explore example programs
+1. **[Installation](Installation)** - Get the prerequisites and build the project
+2. **[Quick Start](Quick-Start)** - Run your first BASIC program
+3. **[Language Reference](Language-Reference)** - Learn the Applesoft BASIC commands
+4. **[Sample Programs](Sample-Programs)** - Explore example programs
 
 ## User Guide
 
