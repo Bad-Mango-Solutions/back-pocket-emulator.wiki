@@ -1,6 +1,6 @@
 # Code Style
 
-Coding standards and style guidelines for the Applesoft BASIC Interpreter project.
+Coding standards and style guidelines for the BackPocketBASIC project.
 
 ## Overview
 
@@ -269,11 +269,11 @@ public class BasicInterpreter
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ApplesoftBasic.Interpreter.AST;
+using BadMango.Basic.AST;
 using Microsoft.Extensions.Logging;
 
 // 2. Namespace
-namespace ApplesoftBasic.Interpreter.Execution
+namespace BadMango.Basic.Execution
 {
     // 3. Class/Interface
     public class BasicInterpreter : IBasicInterpreter
@@ -559,4 +559,4 @@ Before submitting PR, verify:
 
 - **[Development Setup](Development-Setup)** - Environment configuration
 - **[Testing Guide](Testing-Guide)** - Writing tests
-- **[Contributing](https://github.com/jpactor/applesoft-basic/blob/main/CONTRIBUTING.md)** - Contribution process
+- **[Contributing](https://github.com/Bad-Mango-Solutions/back-pocket-basic/blob/main/CONTRIBUTING.md)** - Contribution process

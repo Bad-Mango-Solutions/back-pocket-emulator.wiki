@@ -1,10 +1,10 @@
 # API Reference
 
-Documentation for developers integrating the Applesoft BASIC Interpreter library into their applications.
+Documentation for developers integrating the BackPocketBASIC library into their applications.
 
 ## Overview
 
-The `ApplesoftBasic.Interpreter` library can be embedded in .NET applications to provide Applesoft BASIC scripting capabilities.
+The `BadMango.Basic` library can be embedded in .NET applications to provide Applesoft BASIC scripting capabilities.
 
 ## Installation
 
@@ -13,13 +13,13 @@ The `ApplesoftBasic.Interpreter` library can be embedded in .NET applications to
 **Option 1:** Add via .csproj:
 ```xml
 <ItemGroup>
-  <ProjectReference Include="path/to/ApplesoftBasic.Interpreter/ApplesoftBasic.Interpreter.csproj" />
+  <ProjectReference Include="path/to/BadMango.Basic/BadMango.Basic.csproj" />
 </ItemGroup>
 ```
 
 **Option 2:** Add via dotnet CLI (when published to NuGet):
 ```bash
-dotnet add package ApplesoftBasic.Interpreter
+dotnet add package BadMango.Basic
 ```
 
 ## Quick Start
@@ -27,8 +27,8 @@ dotnet add package ApplesoftBasic.Interpreter
 ### Basic Usage
 
 ```csharp
-using ApplesoftBasic.Interpreter;
-using ApplesoftBasic.Interpreter.IO;
+using BadMango.Basic;
+using BadMango.Basic.IO;
 
 // Create I/O handler
 var io = new ConsoleIO();
@@ -50,7 +50,7 @@ interpreter.Execute(program);
 
 ```csharp
 using Autofac;
-using ApplesoftBasic.Interpreter;
+using BadMango.Basic;
 
 // Register services
 var builder = new ContainerBuilder();
@@ -303,23 +303,86 @@ Represents runtime values (numbers, strings, integers).
 
 **Creation:**
 ```csharp
-var number = BasicValue.Number(42.5);
-var str = BasicValue.String("HELLO");
-var integer = BasicValue.Integer(100);
+var number = BasicValue.FromNumber(42.5);
+var str = BasicValue.FromString("HELLO");
+
+// From Apple II storage types
+var fromMbf = BasicValue.FromMbf(mbfValue);
+var fromInt = BasicValue.FromBasicInteger(intValue);
+var fromStr = BasicValue.FromBasicString(strValue);
 ```
 
 **Type Checking:**
 ```csharp
-if (value.IsNumber)
+if (value.IsNumeric)
 {
     double num = value.AsNumber();
 }
 ```
 
+**Apple II Storage Conversions:**
+```csharp
+// Get authentic Apple II representations
+MBF mbf = value.AsMbf();              // 5-byte floating-point
+BasicInteger bi = value.AsBasicInteger(); // 16-bit integer
+BasicString bs = value.AsBasicString();   // 7-bit ASCII string
+```
+
 **Operations:**
 ```csharp
-var sum = value1.Add(value2);
-var product = value1.Multiply(value2);
+var sum = a + b;
+var product = a * b;
+```
+
+---
+
+### Apple II Storage Types
+
+#### MBF (Microsoft Binary Format)
+
+5-byte floating-point format used by Applesoft BASIC.
+
+```csharp
+MBF value = 3.14159;          // Implicit conversion
+double d = value;             // Implicit conversion back
+byte[] bytes = value.ToBytes(); // Raw bytes
+MBF restored = MBF.FromBytes(bytes);
+```
+
+#### BasicInteger
+
+16-bit signed integer for integer variables (% suffix).
+
+```csharp
+BasicInteger value = 42;
+byte[] bytes = value.ToBytes();  // Little-endian
+BasicInteger restored = BasicInteger.FromBytes(bytes);
+```
+
+#### BasicString
+
+7-bit ASCII string (max 255 characters) with Span/Memory support.
+
+```csharp
+BasicString value = "HELLO WORLD";
+byte[] bytes = value.ToBytes();  // 7-bit ASCII
+BasicString restored = BasicString.FromBytes(bytes);
+
+// Range-based slicing
+BasicString sub = value[0..5];   // "HELLO"
+BasicString end = value[^5..];   // "WORLD"
+
+// Span-based access (allocation-free)
+ReadOnlySpan<byte> span = value.AsSpan();
+ReadOnlySpan<byte> slice = value.AsSpan(6..);
+ReadOnlyMemory<byte> memory = value.AsMemory();
+
+// Create from spans
+BasicString fromSpan = BasicString.FromSpan(data.AsSpan());
+
+// Copy operations
+value.CopyTo(destination);
+bool success = value.TryCopyTo(destination);
 ```
 
 ---
@@ -329,8 +392,8 @@ var product = value1.Multiply(value2);
 ### Scenario 1: Simple Script Execution
 
 ```csharp
-using ApplesoftBasic.Interpreter;
-using ApplesoftBasic.Interpreter.IO;
+using BadMango.Basic;
+using BadMango.Basic.IO;
 
 public class SimpleExample
 {
@@ -574,5 +637,5 @@ The interpreter requires:
 ## Support
 
 For issues or questions:
-- [GitHub Issues](https://github.com/jpactor/applesoft-basic/issues)
-- [Contributing Guide](https://github.com/jpactor/applesoft-basic/blob/main/CONTRIBUTING.md)
+- [GitHub Issues](https://github.com/Bad-Mango-Solutions/back-pocket-basic/issues)
+- [Contributing Guide](https://github.com/Bad-Mango-Solutions/back-pocket-basic/blob/main/CONTRIBUTING.md)

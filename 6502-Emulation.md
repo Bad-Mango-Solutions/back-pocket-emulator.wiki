@@ -4,7 +4,7 @@ Details about the 6502 CPU emulation and Apple II hardware emulation.
 
 ## Overview
 
-The Applesoft BASIC Interpreter includes a full 6502 CPU emulator and Apple II memory space emulation. This allows authentic execution of `PEEK`, `POKE`, and `CALL` commands as they would work on a real Apple II.
+BackPocketBASIC includes a full 6502 CPU emulator and Apple II memory space emulation. This allows authentic execution of `PEEK`, `POKE`, and `CALL` commands as they would work on a real Apple II.
 
 ## Table of Contents
 
@@ -68,6 +68,8 @@ The 6502 has minimal registers:
 | **SP** | 8-bit | Stack pointer ($0100-$01FF) |
 | **PC** | 16-bit | Program counter |
 | **P** | 8-bit | Processor status flags |
+
+**Note**: The emulator uses `SP` (Stack Pointer) consistently throughout the codebase for accuracy. While the 6502 documentation sometimes abbreviates this as `S`, using `SP` is more precise and matches conventions from other processor architectures, improving code clarity and maintainability.
 
 ### Processor Status Flags (P Register)
 
@@ -187,20 +189,22 @@ C = Carry flag
 
 #### System
 
-| Opcode | Instruction | Description |
-|--------|-------------|-------------|
-| BRK | Break | Trigger software interrupt |
-| NOP | No Operation | Do nothing |
-| CLC | Clear Carry | C = 0 |
-| SEC | Set Carry | C = 1 |
-| CLI | Clear Interrupt | I = 0 |
-| SEI | Set Interrupt | I = 1 |
-| CLV | Clear Overflow | V = 0 |
-| CLD | Clear Decimal | D = 0 |
-| SED | Set Decimal | D = 1 |
-| CMP | Compare Accumulator | Compare A with memory |
-| CPX | Compare X Register | Compare X with memory |
-| CPY | Compare Y Register | Compare Y with memory |
+| Opcode | Instruction | Description | Addressing | Implemented |
+|--------|-------------|-------------|------------|-------------|
+| **BRK** | **Break** | **Trigger software interrupt** | **Implied** | **✅** |
+| **NOP** | **No Operation** | **Do nothing** | **Implied** | **✅** |
+| **CLC** | **Clear Carry** | **C = 0** | **Implied** | **✅** |
+| **SEC** | **Set Carry** | **C = 1** | **Implied** | **✅** |
+| **CLI** | **Clear Interrupt** | **I = 0** | **Implied** | **✅** |
+| **SEI** | **Set Interrupt** | **I = 1** | **Implied** | **✅** |
+| **CLV** | **Clear Overflow** | **V = 0** | **Implied** | **✅** |
+| **CLD** | **Clear Decimal** | **D = 0** | **Implied** | **✅** |
+| **SED** | **Set Decimal** | **D = 1** | **Implied** | **✅** |
+| CMP | Compare Accumulator | Compare A with memory | Various | ⏳ |
+| CPX | Compare X Register | Compare X with memory | Various | ⏳ |
+| CPY | Compare Y Register | Compare Y with memory | Various | ⏳ |
+
+**Note**: All flag manipulation instructions (**CLC, SEC, CLI, SEI, CLV, CLD, SED**) use the **Implied** addressing mode and are implemented as compositional higher-order functions in `Instructions.cs`.
 
 ### Addressing Modes
 
@@ -208,19 +212,44 @@ The 6502 supports multiple addressing modes:
 
 | Mode | Syntax | Example | Description |
 |------|--------|---------|-------------|
-| Implied | - | `INX` | No operand needed |
+| **Implied** | - | `CLC`, `NOP` | No operand needed |
 | Accumulator | A | `ASL A` | Operate on A |
-| Immediate | #nn | `LDA #$42` | Use literal value |
-| Zero Page | nn | `LDA $20` | Address $00-$FF |
-| Zero Page,X | nn,X | `LDA $20,X` | ZP + X |
-| Zero Page,Y | nn,Y | `LDX $20,Y` | ZP + Y |
-| Absolute | nnnn | `LDA $1234` | Full 16-bit address |
-| Absolute,X | nnnn,X | `LDA $1234,X` | Address + X |
-| Absolute,Y | nnnn,Y | `LDA $1234,Y` | Address + Y |
+| **Immediate** | #nn | `LDA #$42` | Use literal value |
+| **Zero Page** | nn | `LDA $20` | Address $00-$FF |
+| **Zero Page,X** | nn,X | `LDA $20,X` | ZP + X |
+| **Zero Page,Y** | nn,Y | `LDX $20,Y` | ZP + Y |
+| **Absolute** | nnnn | `LDA $1234` | Full 16-bit address |
+| **Absolute,X** | nnnn,X | `LDA $1234,X` | Address + X |
+| **Absolute,Y** | nnnn,Y | `LDA $1234,Y` | Address + Y |
 | Indirect | (nnnn) | `JMP ($1234)` | Address at address |
-| Indirect,X | (nn,X) | `LDA ($20,X)` | Indexed indirect |
-| Indirect,Y | (nn),Y | `LDA ($20),Y` | Indirect indexed |
+| **Indirect,X** | (nn,X) | `LDA ($20,X)` | Indexed indirect |
+| **Indirect,Y** | (nn),Y | `LDA ($20),Y` | Indirect indexed |
 | Relative | offset | `BNE $10` | For branches |
+
+**Bold** indicates addressing modes with shared, reusable implementations in `AddressingModes.cs`.
+
+### Compositional Architecture
+
+The emulator uses a **compositional pattern** where:
+- **Addressing modes** are delegates that compute and return an address
+- **Instructions** are higher-order functions that accept an addressing mode delegate
+- This eliminates code duplication - one instruction implementation works with all addressing modes
+
+**Example:**
+```csharp
+// One LDA implementation works with all addressing modes
+handlers[0xA9] = Instructions.LDA(AddressingModes.Immediate);
+handlers[0xA5] = Instructions.LDA(AddressingModes.ZeroPage);
+handlers[0xB5] = Instructions.LDA(AddressingModes.ZeroPageX);
+handlers[0xBD] = Instructions.LDA(AddressingModes.AbsoluteX);
+```
+
+**Shared Addressing Modes (12 total):**
+- Implied, Immediate
+- ZeroPage, ZeroPageX, ZeroPageY
+- Absolute, AbsoluteX, AbsoluteY
+- IndirectX, IndirectY
+- AbsoluteXWrite, AbsoluteYWrite, IndirectYWrite (for store instructions)
 
 ---
 
@@ -271,7 +300,7 @@ The Apple II used memory-mapped I/O. Reading or writing certain addresses contro
 
 ### AppleSystem Class
 
-**Location**: `src/ApplesoftBasic.Interpreter/Emulation/AppleSystem.cs`
+**Location**: `src/BadMango.Basic/Emulation/AppleSystem.cs`
 
 **Purpose**: Coordinates CPU and memory emulation.
 
@@ -292,7 +321,7 @@ public AppleSystem()
 
 ### Cpu6502 Class
 
-**Location**: `src/ApplesoftBasic.Interpreter/Emulation/Cpu6502.cs`
+**Location**: `src/BadMango.Basic/Emulation/Cpu6502.cs`
 
 **Key Methods**:
 - `Reset()` - Initialize CPU state
@@ -303,7 +332,7 @@ public AppleSystem()
 
 ### AppleMemory Class
 
-**Location**: `src/ApplesoftBasic.Interpreter/Emulation/AppleMemory.cs`
+**Location**: `src/BadMango.Basic/Emulation/AppleMemory.cs`
 
 **Features**:
 - 64KB byte array
@@ -320,7 +349,7 @@ public void WriteRange(ushort address, byte[] data)
 
 ### AppleSpeaker Class
 
-**Location**: `src/ApplesoftBasic.Interpreter/Emulation/AppleSpeaker.cs`
+**Location**: `src/BadMango.Basic/Emulation/AppleSpeaker.cs`
 
 **Purpose**: Emulates the Apple II speaker.
 
@@ -328,6 +357,148 @@ public void WriteRange(ushort address, byte[] data)
 - Monitors address $C030
 - Toggles on read/write
 - Generates system beep (platform-dependent)
+
+### MBF Struct (Microsoft Binary Format)
+
+**Location**: `src/BadMango.Basic/Emulation/MBF.cs`
+
+**Purpose**: Represents the 5-byte floating-point format used by Applesoft BASIC.
+
+**Format** (5 bytes total):
+- **Byte 0**: Exponent (biased by 128)
+- **Bytes 1-4**: Mantissa (normalized with implicit leading 1)
+- **Sign**: Stored in MSB of byte 1
+
+**Key Features**:
+- Implicit conversion to/from `double` and `float`
+- Explicit methods: `FromDouble()`, `ToDouble()`, `FromBytes()`, `ToBytes()`
+- Proper handling of special values (overflow, underflow, zero)
+- Infinity and NaN throw `OverflowException` (not supported by MBF)
+
+**Example Usage**:
+```csharp
+// Create MBF from double (implicit conversion)
+MBF value = 3.14159;
+
+// Convert back to double (implicit conversion)
+double result = value;
+
+// Explicit methods
+MBF pi = MBF.FromDouble(Math.PI);
+byte[] bytes = pi.ToBytes();
+```
+
+### FacConverter Class
+
+**Location**: `src/BadMango.Basic/Emulation/FacConverter.cs`
+
+**Purpose**: Provides conversion between .NET floating-point types and FAC (Floating-point ACcumulator) memory format.
+
+**Methods**:
+- **Legacy (IEEE 754)**: `DoubleToFacBytes()`, `FacBytesToDouble()`, `WriteToMemory()`, `ReadFromMemory()`
+- **MBF (Authentic)**: `DoubleToMbf()`, `MbfToDouble()`, `WriteMbfToMemory()`, `ReadMbfFromMemory()`
+
+**Example Usage**:
+```csharp
+// Using MBF methods for authentic Apple II format
+MBF pi = FacConverter.DoubleToMbf(3.14159);
+FacConverter.WriteMbfToMemory(memory, FAC1, pi);
+
+// Read back
+MBF result = FacConverter.ReadMbfFromMemory(memory, FAC1);
+double value = FacConverter.MbfToDouble(result);
+```
+
+### BasicInteger Struct
+
+**Location**: `src/BadMango.Basic/Emulation/BasicInteger.cs`
+
+**Purpose**: Represents a 16-bit signed integer as stored in Applesoft BASIC (variables with % suffix).
+
+**Format** (2 bytes):
+- 16-bit signed two's complement
+- Little-endian byte order in memory
+- Range: -32768 to 32767
+
+**Key Features**:
+- Implicit conversion to/from `int` and `short`
+- Explicit methods: `FromInt()`, `FromDouble()`, `FromBytes()`, `ToBytes()`
+- `ToMbf()` for conversion to floating-point format
+- Overflow detection with `OverflowException`
+
+**Example Usage**:
+```csharp
+// Create BasicInteger
+BasicInteger value = 42;
+
+// Get raw bytes (little-endian)
+byte[] bytes = value.ToBytes();
+
+// Create from bytes
+BasicInteger restored = BasicInteger.FromBytes(bytes);
+
+// Convert to MBF for FAC operations
+MBF mbf = value.ToMbf();
+```
+
+### BasicString Struct
+
+**Location**: `src/BadMango.Basic/Emulation/BasicString.cs`
+
+**Purpose**: Represents a string value as stored on the Apple II using 7-bit ASCII.
+
+**Format**:
+- 7-bit ASCII encoding (characters 0-127)
+- Maximum length: 255 characters
+- Characters outside 7-bit range are masked
+
+**Key Features**:
+- Implicit conversion to/from .NET `string`
+- Explicit methods: `FromString()`, `FromBytes()`, `FromRawBytes()`, `ToBytes()`
+- String operations: `Substring()`, `Concat()`
+- Helper methods: `CharToAppleAscii()`, `AppleAsciiToChar()`
+- **Span/Memory support**: `AsSpan()`, `AsMemory()`, `FromSpan()`, `FromRawSpan()`
+- **Range indexer**: `str[0..5]`, `str[^5..]`
+- Copy operations: `CopyTo()`, `TryCopyTo()`
+
+**Example Usage**:
+```csharp
+// Create BasicString
+BasicString value = "HELLO WORLD";
+
+// Get raw 7-bit ASCII bytes
+byte[] bytes = value.ToBytes();
+
+// Create from bytes (from emulated memory)
+BasicString restored = BasicString.FromBytes(bytes);
+
+// String operations
+BasicString sub = value.Substring(0, 5); // "HELLO"
+BasicString concat = sub.Concat(" APPLE II");
+
+// Range-based access (C# 8+)
+BasicString world = value[6..];     // "WORLD"
+BasicString hello = value[0..5];    // "HELLO"
+BasicString last5 = value[^5..];    // "WORLD"
+
+// Span-based access (allocation-free)
+ReadOnlySpan<byte> span = value.AsSpan();
+ReadOnlySpan<byte> slice = value.AsSpan(6..);
+ReadOnlyMemory<byte> memory = value.AsMemory();
+
+// Create from spans
+byte[] data = new byte[] { 0x48, 0x45, 0x4C, 0x4C, 0x4F };
+BasicString fromSpan = BasicString.FromSpan(data.AsSpan());
+
+// Copy to destination
+byte[] dest = new byte[20];
+value.CopyTo(dest.AsSpan());
+// or safely:
+if (value.TryCopyTo(dest.AsSpan()))
+{
+    // copy succeeded
+}
+```
 
 ---
 
@@ -444,7 +615,7 @@ public void Call(int address)
 
 ### Testing the Emulator
 
-**Unit Tests**: `tests/ApplesoftBasic.Tests/EmulationTests.cs`
+**Unit Tests**: `tests/BadMango.Basic.Tests/EmulationTests.cs`
 
 **Example Test**:
 ```csharp

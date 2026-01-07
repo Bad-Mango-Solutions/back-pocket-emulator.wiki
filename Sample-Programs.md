@@ -11,13 +11,13 @@ The repository includes several sample programs that demonstrate various feature
 To run any sample program:
 
 ```bash
-dotnet run --project src/ApplesoftBasic.Console/ApplesoftBasic.Console.csproj -- samples/<filename>.bas
+dotnet run --project src/BadMango.Basic.Console/BadMango.Basic.Console.csproj -- samples/<filename>.bas
 ```
 
 Or with the built executable:
 
 ```bash
-./src/ApplesoftBasic.Console/bin/Debug/net10.0/ApplesoftBasic.Console samples/<filename>.bas
+./src/BadMango.Basic.Console/bin/Debug/net10.0/bpbasic samples/<filename>.bas
 ```
 
 ## Available Samples
@@ -447,7 +447,7 @@ Demonstrates the Apple II speaker emulation with timed beeps.
 - **[Language Reference](Language-Reference)** - Learn all commands
 - **[Built-in Functions](Built-in-Functions)** - Explore functions
 - **[Custom Extensions](Custom-Extensions)** - Modern additions
-- **[Contributing](https://github.com/jpactor/applesoft-basic/blob/main/CONTRIBUTING.md)** - Share your programs
+- **[Contributing](https://github.com/Bad-Mango-Solutions/back-pocket-basic/blob/main/CONTRIBUTING.md)** - Share your programs
 
 ## External Resources
 

@@ -1,10 +1,10 @@
 # Development Setup
 
-Complete guide for setting up your development environment to contribute to the Applesoft BASIC Interpreter.
+Complete guide for setting up your development environment to contribute to BackPocketBASIC.
 
 ## Overview
 
-This guide covers everything you need to start developing on the project. For general contribution guidelines, see [CONTRIBUTING.md](https://github.com/jpactor/applesoft-basic/blob/main/CONTRIBUTING.md).
+This guide covers everything you need to start developing on the project. For general contribution guidelines, see [CONTRIBUTING.md](https://github.com/Bad-Mango-Solutions/back-pocket-basic/blob/main/CONTRIBUTING.md).
 
 ## Prerequisites
 
@@ -30,7 +30,7 @@ This guide covers everything you need to start developing on the project. For ge
 
 ### 1. Fork the Repository
 
-1. Visit [https://github.com/jpactor/applesoft-basic](https://github.com/jpactor/applesoft-basic)
+1. Visit [https://github.com/Bad-Mango-Solutions/back-pocket-basic](https://github.com/Bad-Mango-Solutions/back-pocket-basic)
 2. Click **Fork** button (top-right)
 3. Create fork in your GitHub account
 
@@ -38,11 +38,11 @@ This guide covers everything you need to start developing on the project. For ge
 
 ```bash
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/applesoft-basic.git
-cd applesoft-basic
+git clone https://github.com/YOUR_USERNAME/back-pocket-basic.git
+cd back-pocket-basic
 
 # Add upstream remote
-git remote add upstream https://github.com/jpactor/applesoft-basic.git
+git remote add upstream https://github.com/Bad-Mango-Solutions/back-pocket-basic.git
 
 # Verify remotes
 git remote -v
@@ -50,22 +50,22 @@ git remote -v
 
 **Expected output:**
 ```
-origin    https://github.com/YOUR_USERNAME/applesoft-basic.git (fetch)
-origin    https://github.com/YOUR_USERNAME/applesoft-basic.git (push)
-upstream  https://github.com/jpactor/applesoft-basic.git (fetch)
-upstream  https://github.com/jpactor/applesoft-basic.git (push)
+origin    https://github.com/YOUR_USERNAME/back-pocket-basic.git (fetch)
+origin    https://github.com/YOUR_USERNAME/back-pocket-basic.git (push)
+upstream  https://github.com/Bad-Mango-Solutions/back-pocket-basic.git (fetch)
+upstream  https://github.com/Bad-Mango-Solutions/back-pocket-basic.git (push)
 ```
 
 ### 3. Restore Dependencies
 
 ```bash
-dotnet restore ApplesoftBasic.sln
+dotnet restore BackPocketBasic.slnx
 ```
 
 ### 4. Build the Solution
 
 ```bash
-dotnet build ApplesoftBasic.sln
+dotnet build BackPocketBasic.slnx
 ```
 
 **Expected:**
@@ -78,7 +78,7 @@ Build succeeded.
 ### 5. Run Tests
 
 ```bash
-dotnet test ApplesoftBasic.sln --verbosity normal
+dotnet test BackPocketBasic.slnx --verbosity normal
 ```
 
 **Expected:**
@@ -89,7 +89,7 @@ Passed! - Failed:     0, Passed:   103, Skipped:     0, Total:   103
 ### 6. Verify Installation
 
 ```bash
-dotnet run --project src/ApplesoftBasic.Console/ApplesoftBasic.Console.csproj -- samples/demo.bas
+dotnet run --project src/BadMango.Basic.Console/BadMango.Basic.Console.csproj -- samples/demo.bas
 ```
 
 Should execute the demo program successfully.
@@ -100,7 +100,7 @@ Should execute the demo program successfully.
 
 #### Setup
 
-1. Open `ApplesoftBasic.sln`
+1. Open `BackPocketBasic.slnx`
 2. Visual Studio will restore NuGet packages automatically
 3. Build: **Ctrl+Shift+B**
 4. Run tests: **Test → Run All Tests**
@@ -158,14 +158,14 @@ Project includes `.editorconfig` - Visual Studio will automatically apply settin
       "label": "build",
       "command": "dotnet",
       "type": "process",
-      "args": ["build", "ApplesoftBasic.sln"],
+      "args": ["build", "BackPocketBasic.slnx"],
       "problemMatcher": "$msCompile"
     },
     {
       "label": "test",
       "command": "dotnet",
       "type": "process",
-      "args": ["test", "ApplesoftBasic.sln"],
+      "args": ["test", "BackPocketBasic.slnx"],
       "problemMatcher": "$msCompile"
     }
   ]
@@ -176,7 +176,7 @@ Project includes `.editorconfig` - Visual Studio will automatically apply settin
 
 #### Setup
 
-1. Open `ApplesoftBasic.sln`
+1. Open `BackPocketBasic.slnx`
 2. Rider will restore packages automatically
 3. Build: **Ctrl+F9** (Windows/Linux) or **Cmd+F9** (Mac)
 4. Run tests: **Alt+Shift+T** or use Test Explorer
@@ -189,10 +189,10 @@ Project includes `.editorconfig` - Visual Studio will automatically apply settin
 ## Project Structure
 
 ```
-applesoft-basic/
+back-pocket-basic/
 ├── .github/              # GitHub workflows and templates
 ├── src/
-│   ├── ApplesoftBasic.Interpreter/
+│   ├── BadMango.Basic/
 │   │   ├── AST/          # Abstract Syntax Tree
 │   │   ├── Emulation/    # 6502 and hardware emulation
 │   │   ├── Execution/    # Interpreter
@@ -201,13 +201,13 @@ applesoft-basic/
 │   │   ├── Parser/       # Parsing
 │   │   ├── Runtime/      # Runtime state
 │   │   └── Tokens/       # Token definitions
-│   └── ApplesoftBasic.Console/  # CLI application
+│   └── BadMango.Basic.Console/  # CLI application
 ├── tests/
-│   └── ApplesoftBasic.Tests/    # Unit tests
+│   └── BadMango.Basic.Tests/    # Unit tests
 ├── samples/              # Sample BASIC programs
 ├── .editorconfig         # Code style configuration
 ├── StyleCop.json         # StyleCop rules
-└── ApplesoftBasic.sln    # Solution file
+└── BackPocketBasic.slnx    # Solution file
 ```
 
 ## Development Workflow
@@ -229,11 +229,11 @@ git checkout -b feature/your-feature-name
 2. **Add/update tests** - See [Testing Guide](Testing-Guide)
 3. **Build** to check for errors:
    ```bash
-   dotnet build ApplesoftBasic.sln
+   dotnet build BackPocketBasic.slnx
    ```
 4. **Run tests** to verify:
    ```bash
-   dotnet test ApplesoftBasic.sln
+   dotnet test BackPocketBasic.slnx
    ```
 
 ### Committing Changes
@@ -253,7 +253,7 @@ git push origin feature/your-feature-name
 
 1. Go to your fork on GitHub
 2. Click **Pull Request**
-3. Select base: `jpactor/applesoft-basic` main
+3. Select base: `Bad-Mango-Solutions/back-pocket-basic` main
 4. Select compare: `your-fork` feature/your-feature-name
 5. Fill out PR template
 6. Submit pull request
@@ -264,27 +264,27 @@ git push origin feature/your-feature-name
 
 ```bash
 # Debug build
-dotnet build ApplesoftBasic.sln
+dotnet build BackPocketBasic.slnx
 
 # Release build
-dotnet build ApplesoftBasic.sln --configuration Release
+dotnet build BackPocketBasic.slnx --configuration Release
 
 # Clean build
-dotnet clean ApplesoftBasic.sln
-dotnet build ApplesoftBasic.sln
+dotnet clean BackPocketBasic.slnx
+dotnet build BackPocketBasic.slnx
 
 # Build specific project
-dotnet build src/ApplesoftBasic.Interpreter/ApplesoftBasic.Interpreter.csproj
+dotnet build src/BadMango.Basic/BadMango.Basic.csproj
 ```
 
 ### Test Commands
 
 ```bash
 # Run all tests
-dotnet test ApplesoftBasic.sln
+dotnet test BackPocketBasic.slnx
 
 # Run with detailed output
-dotnet test ApplesoftBasic.sln --verbosity detailed
+dotnet test BackPocketBasic.slnx --verbosity detailed
 
 # Run specific test class
 dotnet test --filter FullyQualifiedName~BasicInterpreterTests
@@ -293,17 +293,17 @@ dotnet test --filter FullyQualifiedName~BasicInterpreterTests
 dotnet test --filter Name=Print_OutputsText
 
 # Run tests with coverage (if dotnet-coverage installed)
-dotnet test ApplesoftBasic.sln --collect:"XPlat Code Coverage"
+dotnet test BackPocketBasic.slnx --collect:"XPlat Code Coverage"
 ```
 
 ### Running the Console App
 
 ```bash
 # Run with dotnet run
-dotnet run --project src/ApplesoftBasic.Console/ApplesoftBasic.Console.csproj -- samples/demo.bas
+dotnet run --project src/BadMango.Basic.Console/BadMango.Basic.Console.csproj -- samples/demo.bas
 
 # Or run the built executable
-./src/ApplesoftBasic.Console/bin/Debug/net10.0/ApplesoftBasic.Console samples/demo.bas
+./src/BadMango.Basic.Console/bin/Debug/net10.0/bpbasic samples/demo.bas
 ```
 
 ## Code Quality Tools
@@ -312,10 +312,10 @@ dotnet run --project src/ApplesoftBasic.Console/ApplesoftBasic.Console.csproj --
 
 ```bash
 # Format code
-dotnet format ApplesoftBasic.sln
+dotnet format BackPocketBasic.slnx
 
 # Check formatting without changes
-dotnet format ApplesoftBasic.sln --verify-no-changes
+dotnet format BackPocketBasic.slnx --verify-no-changes
 ```
 
 ### Static Analysis
@@ -335,7 +335,7 @@ Project includes `.editorconfig` with code style rules:
 ### Console Application
 
 **Visual Studio:**
-1. Set `ApplesoftBasic.Console` as startup project
+1. Set `BadMango.Basic.Console` as startup project
 2. Right-click → **Properties → Debug**
 3. Set **Application arguments**: `samples/demo.bas`
 4. Press **F5** to debug
@@ -350,7 +350,7 @@ Project includes `.editorconfig` with code style rules:
       "name": "Debug Console App",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/src/ApplesoftBasic.Console/bin/Debug/net10.0/ApplesoftBasic.Console.dll",
+      "program": "${workspaceFolder}/src/BadMango.Basic.Console/bin/Debug/net10.0/bpbasic.dll",
       "args": ["samples/demo.bas"],
       "cwd": "${workspaceFolder}",
       "stopAtEntry": false
@@ -389,7 +389,7 @@ dotnet --version
 ```bash
 # Clear NuGet cache
 dotnet nuget locals all --clear
-dotnet restore ApplesoftBasic.sln
+dotnet restore BackPocketBasic.slnx
 ```
 
 ### Test Failures
@@ -432,8 +432,8 @@ git rebase main
 
 ### Documentation
 
-- [CONTRIBUTING.md](https://github.com/jpactor/applesoft-basic/blob/main/CONTRIBUTING.md) - Contribution guidelines
-- [SETUP_GUIDE.md](https://github.com/jpactor/applesoft-basic/blob/main/SETUP_GUIDE.md) - Repository setup
+- [CONTRIBUTING.md](https://github.com/Bad-Mango-Solutions/back-pocket-basic/blob/main/CONTRIBUTING.md) - Contribution guidelines
+- [SETUP_GUIDE.md](https://github.com/Bad-Mango-Solutions/back-pocket-basic/blob/main/SETUP_GUIDE.md) - Repository setup
 - [Testing Guide](Testing-Guide) - Writing tests
 - [Code Style](Code-Style) - Coding standards
 
@@ -446,8 +446,8 @@ git rebase main
 
 ## Getting Help
 
-- **Questions?** Open a [Discussion](https://github.com/jpactor/applesoft-basic/discussions)
-- **Found a bug?** Open an [Issue](https://github.com/jpactor/applesoft-basic/issues)
+- **Questions?** Open a [Discussion](https://github.com/Bad-Mango-Solutions/back-pocket-basic/discussions)
+- **Found a bug?** Open an [Issue](https://github.com/Bad-Mango-Solutions/back-pocket-basic/issues)
 - **Need clarification?** Comment on the relevant issue or PR
 
 ## Next Steps
